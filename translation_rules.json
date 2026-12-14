@@ -1,0 +1,27 @@
+{
+  "protected_names": [
+    "Bart De Wever",
+    "Sergio Conceição",
+    "Georges-Louis Bouchez",
+    "Domenico Tedesco",
+    "Vítor Bruno",
+    "Isolde Van den Eynde",
+    "Karel Lattrez",
+    "Remco Evenepoel",
+    "Kenneth Bornauw",
+    "Giulian Biancone",
+    "AC Milan",
+    "Red Bull-BORA-hansgrohe"
+  ],
+  "replacements": {
+    "Rode Duivels": "Belgian Red Devils",
+    "bondscoach": "national team coach",
+    "Het heeft echt niet veel gescheeld": "It was a very close call",
+    "het heeft echt niet veel gescheeld": "it was a very close call",
+    "het heeft niet veel gescheeld": "it was a close call",
+    "futuristische tuig": "futuristic aircraft",
+    "Groep van Tien": "Group of Ten",
+    "loonnormwet": "Wage Margin Act",
+    "index": "wage indexation"
+  }
+}
