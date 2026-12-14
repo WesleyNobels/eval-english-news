@@ -1,12 +1,11 @@
 import feedparser
 import requests
-import time
 
 from bs4 import BeautifulSoup
-from deep_translator import GoogleTranslator
+from argostranslate import package, translate
 
 
-# Onze drie HLN RSS-feeds
+# HLN RSS-feeds
 FEEDS = {
     "Belgian News": "https://www.hln.be/nieuws/binnenland/rss.xml",
     "International News": "https://www.hln.be/buitenland/rss.xml",
@@ -14,15 +13,45 @@ FEEDS = {
 }
 
 
-# Vertaalinstellingen
-translator = GoogleTranslator(
-    source="nl",
-    target="en"
-)
+def install_translation_model():
+    """Installeer het Nederlandse naar Engelse taalmodel."""
+
+    print("Checking translation model...")
+
+    installed_languages = translate.get_installed_languages()
+
+    for language in installed_languages:
+        if language.code == "nl":
+            for translation in language.translations_from:
+                if translation.to_lang.code == "en":
+                    print("Dutch-English model already installed.")
+                    return
+
+    print("Downloading Dutch-English translation model...")
+
+    package.update_package_index()
+
+    available_packages = package.get_available_packages()
+
+    matching_packages = [
+        p for p in available_packages
+        if p.from_code == "nl" and p.to_code == "en"
+    ]
+
+    if not matching_packages:
+        raise RuntimeError(
+            "No Dutch-English translation model available."
+        )
+
+    model_path = matching_packages[0].download()
+
+    package.install_from_path(model_path)
+
+    print("Translation model installed successfully.")
 
 
 def clean_html(text):
-    """Verwijder HTML-opmaak uit de samenvatting."""
+    """Verwijder HTML uit de samenvatting."""
 
     if not text:
         return ""
@@ -36,26 +65,20 @@ def clean_html(text):
 
 
 def translate_text(text):
-    """Vertaal Nederlandse tekst naar het Engels."""
+    """Vertaal Nederlandse tekst naar Engels."""
 
     if not text:
         return ""
 
-    try:
-        translated = translator.translate(text)
-
-        time.sleep(1)
-
-        return translated
-
-    except Exception as error:
-        print(f"Translation error: {error}")
-
-        return None
+    return translate.translate(
+        text,
+        "nl",
+        "en"
+    )
 
 
 def get_image(entry):
-    """Zoek de originele HLN-afbeelding."""
+    """Haal de originele HLN-afbeelding op."""
 
     if hasattr(entry, "media_content"):
         for media in entry.media_content:
@@ -77,9 +100,9 @@ def get_image(entry):
 
 def process_feed(category, url):
 
-    print(f"\n{'=' * 60}")
+    print("\n" + "=" * 60)
     print(f"CATEGORY: {category}")
-    print(f"{'=' * 60}")
+    print("=" * 60)
 
     try:
         response = requests.get(
@@ -97,8 +120,8 @@ def process_feed(category, url):
         print(f"Feed: {feed.feed.get('title', 'Unknown')}")
         print(f"Articles available: {len(feed.entries)}")
 
-        # Voorlopig maximaal 3 artikelen testen
-        for entry in feed.entries[:3]:
+        # Test voorlopig slechts 1 artikel
+        for entry in feed.entries[:1]:
 
             original_title = entry.get("title", "")
 
@@ -110,9 +133,7 @@ def process_feed(category, url):
 
             image_url = get_image(entry)
 
-            print("\n" + "-" * 60)
-
-            print("ORIGINAL TITLE:")
+            print("\nORIGINAL TITLE:")
             print(original_title)
 
             english_title = translate_text(
@@ -138,21 +159,16 @@ def process_feed(category, url):
             print("\nARTICLE LINK:")
             print(article_link)
 
-            print("-" * 60)
-
     except Exception as error:
         print(f"Feed processing error: {error}")
+        raise
 
 
 def main():
 
-    print("EVAL Europe - English RSS Translation Test")
+    print("EVAL Europe - Argos Translation Test")
 
-    for category, url in FEEDS.items():
-        process_feed(category, url)
+    # Installeer taalmodel eenmaal
+    install_translation_model()
 
-    print("\nTranslation test completed.")
-
-
-if __name__ == "__main__":
-    main()
+    # Ver
