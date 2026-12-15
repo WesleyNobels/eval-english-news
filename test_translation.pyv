@@ -1,0 +1,23 @@
+from deep_translator import GoogleTranslator
+
+# Vertaler instellen: Nederlands naar Engels
+translator = GoogleTranslator(source="nl", target="en")
+
+# Test met drie Nederlandstalige nieuwstitels
+teksten = [
+    "België bereidt zich voor op koude winterdagen",
+    "Nieuwe maatregelen voor het openbaar vervoer",
+    "Antwerpen verwelkomt duizenden bezoekers"
+]
+
+# Vertalingen uitvoeren
+for tekst in teksten:
+    try:
+        vertaling = translator.translate(tekst)
+
+        print(f"NL: {tekst}")
+        print(f"EN: {vertaling}")
+        print("-------------------------")
+
+    except Exception as e:
+        print(f"FOUT: {e}")
