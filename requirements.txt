@@ -6,3 +6,4 @@ transformers==4.46.3
 sentencepiece==0.2.0
 sacremoses==0.0.53
 torch==2.5.1
+accelerate==1.1.1
